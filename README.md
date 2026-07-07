@@ -164,3 +164,18 @@ Validated current production-like validator profile:
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+## Model variant: rich-poker-3 "dart"
+
+This deployment runs the **dart** variant: a dropout-boosted stacked
+ensemble (LightGBM with DART dropout boosting + XGBoost + ExtraTrees,
+logistic meta-learner) with hand-ngram side features over a
+dispersion-extended chunk-feature space (IQR and skewness aggregates),
+calibrated holdout-first against the validator reward. See
+`poker44_ml/variant.py` for the exact configuration and
+`training/train_variant.py` for the full training pipeline.
+
+The model is retrained automatically every day on newly released benchmark
+data (`scripts/daily_retrain.sh`, scheduled via the pm2 app in
+`scripts/miner/ecosystem.config.cjs`); a candidate is only deployed when it
+beats the live artifact on the newest holdout dates.

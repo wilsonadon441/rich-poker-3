@@ -95,7 +95,7 @@ def _amount_bucket(value: float) -> str:
         return "m"
     if value <= 5.0:
         return "l"
-        return "xl"
+    return "xl"
 
 
 def _hand_features(hand: dict[str, Any]) -> dict[str, float]:
@@ -221,6 +221,16 @@ def _hand_features(hand: dict[str, Any]) -> dict[str, float]:
     }
 
 
+def _skewness(values: list[float]) -> float:
+    if len(values) < 3:
+        return 0.0
+    m = _mean(values)
+    s = _std(values)
+    if s < 1e-9:
+        return 0.0
+    return _mean([((v - m) / s) ** 3 for v in values])
+
+
 def _aggregate_feature(prefix: str, values: list[float], out: dict[str, float]) -> None:
     out[f"{prefix}_mean"] = _mean(values)
     out[f"{prefix}_std"] = _std(values)
@@ -229,6 +239,8 @@ def _aggregate_feature(prefix: str, values: list[float], out: dict[str, float]) 
     out[f"{prefix}_q10"] = _quantile(values, 0.1)
     out[f"{prefix}_q50"] = _quantile(values, 0.5)
     out[f"{prefix}_q90"] = _quantile(values, 0.9)
+    out[f"{prefix}_iqr"] = _quantile(values, 0.75) - _quantile(values, 0.25)
+    out[f"{prefix}_skew"] = _skewness(values)
 
 
 def chunk_features(chunk: list[dict[str, Any]]) -> dict[str, float]:
